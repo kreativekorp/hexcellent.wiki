@@ -148,7 +148,7 @@ The following additional formats are available using the `FP`_mn_ type:
 
 | Type Constant (BE) | Type Constant (LE) | Type Keyword              | Description                                   | Packable |
 | ------------------ | ------------------ | ------------------------- | --------------------------------------------- | -------- |
-| `DIVL`             | `LVID`             | [`d`](`b`\|`l`)`eb128`    | decimal variable-length integer               | &#x2717; |
+| `DIVL`             | `LVID`             | [`d`]\(`b`\|`l`\)`eb128`  | decimal variable-length integer               | &#x2717; |
 | `DSVL`             | `LVSD`             | [`d`]`s`(`b`\|`l`)`eb128` | decimal variable-length integer, signed       | &#x2717; |
 | `DUVL`             | `LVUD`             | [`d`]`u`(`b`\|`l`)`eb128` | decimal variable-length integer, unsigned     | &#x2717; |
 | `HIVL`             | `LVIH`             | `h`(`b`\|`l`)`eb128`      | hexadecimal variable-length integer           | &#x2717; |
