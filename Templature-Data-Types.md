@@ -119,6 +119,8 @@ Fixed-point types use half of the bit width for the integer part and half of the
 | `OFLT`             | `TLFO`             | `ofloat`[`be`\|`le`]         | octuple float (s1.e19.m236)      | &#x2713; |
 | `FP`_mn_           | _nm_`PF`           | `float`_mn_[`be`\|`le`]      | custom float (see table below)   | &#x2713; |
 
+All floating-point formats follow IEEE 754 semantics.
+
 The following additional formats are available using the `FP`_mn_ type:
 
 | Bit Width  | Sign | Exponent | Mantissa |
@@ -182,42 +184,42 @@ Variable-length packed decimal integers encode two decimal digits per byte:
 | `dec101f`   | `100c`     | `0def`     |
 | `10c111f`   | `100c`     | `100f`     |
 
-Variable-length floating point numbers start with a single header byte:
+Variable-length floating point numbers start with a single header byte which encodes the sign of the mantissa, the base (binary or decimal), the sign of the exponent, and the first digit of the mantissa:
 
-| Bit Pattern | Value                                             |
-| ----------- | ------------------------------------------------- |
-| `s000abc0`  | (-1)<sup>`s`</sup> · `0abc.0`                     |
-| `s000abc1`  | (-1)<sup>`s`</sup> · `0abc.m`                     |
-| `s001abc0`  | (-1)<sup>`s`</sup> · `0abc.0` · 2<sup>+_n_</sup>  |
-| `s001abc1`  | (-1)<sup>`s`</sup> · `0abc.m` · 2<sup>+_n_</sup>  |
-| `s010abc0`  | (-1)<sup>`s`</sup> · `0abc.0` · 2<sup>-_n_</sup>  |
-| `s010abc1`  | (-1)<sup>`s`</sup> · `0abc.m` · 2<sup>-_n_</sup>  |
-| `s01100c0`  | (-1)<sup>`s`</sup> · `100c.0`                     |
-| `s01100c1`  | (-1)<sup>`s`</sup> · `100c.m`                     |
-| `s01101c0`  | (-1)<sup>`s`</sup> · `100c.0` · 2<sup>+_n_</sup>  |
-| `s01101c1`  | (-1)<sup>`s`</sup> · `100c.m` · 2<sup>+_n_</sup>  |
-| `s01110c0`  | (-1)<sup>`s`</sup> · `100c.0` · 2<sup>-_n_</sup>  |
-| `s01110c1`  | (-1)<sup>`s`</sup> · `100c.m` · 2<sup>-_n_</sup>  |
-| `s0111100`  | (-1)<sup>`s`</sup> · ∞                            |
-| `s0111101`  | quiet NaN                                         |
-| `s0111110`  | canonical NaN                                     |
-| `s0111111`  | signaling NaN                                     |
-| `s100abc0`  | (-1)<sup>`s`</sup> · `0abc.0`                     |
-| `s100abc1`  | (-1)<sup>`s`</sup> · `0abc.m`                     |
-| `s101abc0`  | (-1)<sup>`s`</sup> · `0abc.0` · 10<sup>+_n_</sup> |
-| `s101abc1`  | (-1)<sup>`s`</sup> · `0abc.m` · 10<sup>+_n_</sup> |
-| `s110abc0`  | (-1)<sup>`s`</sup> · `0abc.0` · 10<sup>-_n_</sup> |
-| `s110abc1`  | (-1)<sup>`s`</sup> · `0abc.m` · 10<sup>-_n_</sup> |
-| `s11100c0`  | (-1)<sup>`s`</sup> · `100c.0`                     |
-| `s11100c1`  | (-1)<sup>`s`</sup> · `100c.m`                     |
-| `s11101c0`  | (-1)<sup>`s`</sup> · `100c.0` · 10<sup>+_n_</sup> |
-| `s11101c1`  | (-1)<sup>`s`</sup> · `100c.m` · 10<sup>+_n_</sup> |
-| `s11110c0`  | (-1)<sup>`s`</sup> · `100c.0` · 10<sup>-_n_</sup> |
-| `s11110c1`  | (-1)<sup>`s`</sup> · `100c.m` · 10<sup>-_n_</sup> |
-| `s1111100`  | (-1)<sup>`s`</sup> · ∞                            |
-| `s1111101`  | quiet NaN                                         |
-| `s1111110`  | canonical NaN                                     |
-| `s1111111`  | signaling NaN                                     |
+| Bit Pattern | Base    | Value                                             |
+| ----------- | ------- | ------------------------------------------------- |
+| `s000abc0`  | binary  | (-1)<sup>`s`</sup> · `0abc.0`                     |
+| `s000abc1`  | binary  | (-1)<sup>`s`</sup> · `0abc.m`                     |
+| `s001abc0`  | binary  | (-1)<sup>`s`</sup> · `0abc.0` · 2<sup>+_n_</sup>  |
+| `s001abc1`  | binary  | (-1)<sup>`s`</sup> · `0abc.m` · 2<sup>+_n_</sup>  |
+| `s010abc0`  | binary  | (-1)<sup>`s`</sup> · `0abc.0` · 2<sup>-_n_</sup>  |
+| `s010abc1`  | binary  | (-1)<sup>`s`</sup> · `0abc.m` · 2<sup>-_n_</sup>  |
+| `s01100c0`  | binary  | (-1)<sup>`s`</sup> · `100c.0`                     |
+| `s01100c1`  | binary  | (-1)<sup>`s`</sup> · `100c.m`                     |
+| `s01101c0`  | binary  | (-1)<sup>`s`</sup> · `100c.0` · 2<sup>+_n_</sup>  |
+| `s01101c1`  | binary  | (-1)<sup>`s`</sup> · `100c.m` · 2<sup>+_n_</sup>  |
+| `s01110c0`  | binary  | (-1)<sup>`s`</sup> · `100c.0` · 2<sup>-_n_</sup>  |
+| `s01110c1`  | binary  | (-1)<sup>`s`</sup> · `100c.m` · 2<sup>-_n_</sup>  |
+| `s0111100`  | binary  | (-1)<sup>`s`</sup> · ∞                            |
+| `s0111101`  | binary  | quiet NaN                                         |
+| `s0111110`  | binary  | canonical NaN                                     |
+| `s0111111`  | binary  | signaling NaN                                     |
+| `s100abc0`  | decimal | (-1)<sup>`s`</sup> · `0abc.0`                     |
+| `s100abc1`  | decimal | (-1)<sup>`s`</sup> · `0abc.m`                     |
+| `s101abc0`  | decimal | (-1)<sup>`s`</sup> · `0abc.0` · 10<sup>+_n_</sup> |
+| `s101abc1`  | decimal | (-1)<sup>`s`</sup> · `0abc.m` · 10<sup>+_n_</sup> |
+| `s110abc0`  | decimal | (-1)<sup>`s`</sup> · `0abc.0` · 10<sup>-_n_</sup> |
+| `s110abc1`  | decimal | (-1)<sup>`s`</sup> · `0abc.m` · 10<sup>-_n_</sup> |
+| `s11100c0`  | decimal | (-1)<sup>`s`</sup> · `100c.0`                     |
+| `s11100c1`  | decimal | (-1)<sup>`s`</sup> · `100c.m`                     |
+| `s11101c0`  | decimal | (-1)<sup>`s`</sup> · `100c.0` · 10<sup>+_n_</sup> |
+| `s11101c1`  | decimal | (-1)<sup>`s`</sup> · `100c.m` · 10<sup>+_n_</sup> |
+| `s11110c0`  | decimal | (-1)<sup>`s`</sup> · `100c.0` · 10<sup>-_n_</sup> |
+| `s11110c1`  | decimal | (-1)<sup>`s`</sup> · `100c.m` · 10<sup>-_n_</sup> |
+| `s1111100`  | decimal | (-1)<sup>`s`</sup> · ∞                            |
+| `s1111101`  | decimal | quiet NaN                                         |
+| `s1111110`  | decimal | canonical NaN                                     |
+| `s1111111`  | decimal | signaling NaN                                     |
 
 If the value has an exponent, the header byte is followed by the exponent _n_ as an unsigned variable-length integer.
 
