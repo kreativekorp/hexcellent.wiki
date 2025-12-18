@@ -184,7 +184,7 @@ Variable-length packed decimal integers encode two decimal digits per byte:
 | `dec101f`   | `100c`     | `0def`     |
 | `10c111f`   | `100c`     | `100f`     |
 
-Variable-length floating point numbers start with a single header byte which encodes the sign of the mantissa, the base (binary or decimal), the sign of the exponent, and the first digit of the mantissa:
+Variable-length floating point numbers start with a single header byte which encodes the sign of the mantissa, the base (binary or decimal), the sign of the exponent, and the integer part of the mantissa:
 
 | Bit Pattern | Base    | Value                                             |
 | ----------- | ------- | ------------------------------------------------- |
