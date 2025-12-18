@@ -146,22 +146,22 @@ The following additional formats are available using the `FP`_mn_ type:
 
 ### Variable-Length Numeric Types
 
-| Type Constant (BE) | Type Constant (LE) | Type Keyword              | Description                               | Packable |
-| ------------------ | ------------------ | ------------------------- | ----------------------------------------- | -------- |
-| `DIVL`             | `LVID`             | [`d`]\(`b`\|`l`\)`eb128`  | decimal variable-length integer           | &#x2717; |
-| `DSVL`             | `LVSD`             | [`d`]`s`(`b`\|`l`)`eb128` | decimal variable-length integer, signed   | &#x2717; |
-| `DUVL`             | `LVUD`             | [`d`]`u`(`b`\|`l`)`eb128` | decimal variable-length integer, unsigned | &#x2717; |
-| `HIVL`             | `LVIH`             | `h`(`b`\|`l`)`eb128`      | hex variable-length integer               | &#x2717; |
-| `HSVL`             | `LVSH`             | `hs`(`b`\|`l`)`eb128`     | hex variable-length integer, signed       | &#x2717; |
-| `HUVL`             | `LVUH`             | `hu`(`b`\|`l`)`eb128`     | hex variable-length integer, unsigned     | &#x2717; |
-| `OIVL`             | `LVIO`             | `o`(`b`\|`l`)`eb128`      | octal variable-length integer             | &#x2717; |
-| `OSVL`             | `LVSO`             | `os`(`b`\|`l`)`eb128`     | octal variable-length integer, signed     | &#x2717; |
-| `OUVL`             | `LVUO`             | `ou`(`b`\|`l`)`eb128`     | octal variable-length integer, unsigned   | &#x2717; |
-| `BIVL`             | `LVIB`             | `b`(`b`\|`l`)`eb128`      | binary variable-length integer            | &#x2717; |
-| `BSVL`             | `LVSB`             | `bs`(`b`\|`l`)`eb128`     | binary variable-length integer, signed    | &#x2717; |
-| `BUVL`             | `LVUB`             | `bu`(`b`\|`l`)`eb128`     | binary variable-length integer, unsigned  | &#x2717; |
-| `VLPD`             | `DPLV`             | `vlpd`[`be`\|`le`]        | variable-length packed decimal, unsigned  | &#x2717; |
-| `VLFP`             | `PFLV`             | `vlfp`[`be`\|`le`]        | variable-length floating point            | &#x2717; |
+| Type Const (BE) | Type Const (LE) | Type Keyword               | Description                               | Packable |
+| --------------- | --------------- | -------------------------- | ----------------------------------------- | -------- |
+| `DIVL`          | `LVID`          | [`d`]\(`be`\|`le`\)`b128`  | decimal variable-length integer           | &#x2717; |
+| `DSVL`          | `LVSD`          | [`d`]`s`(`be`\|`le`)`b128` | decimal variable-length integer, signed   | &#x2717; |
+| `DUVL`          | `LVUD`          | [`d`]`u`(`be`\|`le`)`b128` | decimal variable-length integer, unsigned | &#x2717; |
+| `HIVL`          | `LVIH`          | `h`(`be`\|`le`)`b128`      | hex variable-length integer               | &#x2717; |
+| `HSVL`          | `LVSH`          | `hs`(`be`\|`le`)`b128`     | hex variable-length integer, signed       | &#x2717; |
+| `HUVL`          | `LVUH`          | `hu`(`be`\|`le`)`b128`     | hex variable-length integer, unsigned     | &#x2717; |
+| `OIVL`          | `LVIO`          | `o`(`be`\|`le`)`b128`      | octal variable-length integer             | &#x2717; |
+| `OSVL`          | `LVSO`          | `os`(`be`\|`le`)`b128`     | octal variable-length integer, signed     | &#x2717; |
+| `OUVL`          | `LVUO`          | `ou`(`be`\|`le`)`b128`     | octal variable-length integer, unsigned   | &#x2717; |
+| `BIVL`          | `LVIB`          | `b`(`be`\|`le`)`b128`      | binary variable-length integer            | &#x2717; |
+| `BSVL`          | `LVSB`          | `bs`(`be`\|`le`)`b128`     | binary variable-length integer, signed    | &#x2717; |
+| `BUVL`          | `LVUB`          | `bu`(`be`\|`le`)`b128`     | binary variable-length integer, unsigned  | &#x2717; |
+| `VLPD`          | `DPLV`          | `vlpd`[`be`\|`le`]         | variable-length packed decimal, unsigned  | &#x2717; |
+| `VLFP`          | `PFLV`          | `vlfp`[`be`\|`le`]         | variable-length floating point            | &#x2717; |
 
 Big-endian variable-length integers look like:
 
