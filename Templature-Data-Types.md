@@ -221,7 +221,7 @@ Variable-length floating point numbers start with a single header byte:
 
 If the value has an exponent, the header byte is followed by the exponent _n_ as an unsigned variable-length integer.
 
-If the least significant bit is set, the header byte and exponent are followed by the fractional part of the mantissa `m` (or the payload of a quiet or signaling NaN) as an unsigned variable-length integer (for binary values) or as an unsigned variable-length packed decimal integer (for decimal values).
+If the least significant bit is set, the header byte and exponent (if present) are followed by the fractional part of the mantissa `m` (or the payload of a quiet or signaling NaN) as an unsigned variable-length integer (for binary values) or as an unsigned variable-length packed decimal integer (for decimal values).
 
 ### Enum Types
 
@@ -237,7 +237,7 @@ If the least significant bit is set, the header byte and exponent are followed b
 | `ENMV`             | `VMNE`             | -                            | enum value                       | &#x2713; |
 | `ENME`             | `EMNE`             | -                            | enum end                         | &#x2713; |
 
-In binary form, an enum field must be followed by one or more enum value fields and an enum end field, e.g:
+In binary form, an enum field must be followed by one or more enum value fields and an enum end field, e.g.:
 
     06 53 65 61 73 6F 6E              "Season"      45 42 59 54  'EBYT'
     0A 31 20 2D 20 57 69 6E 74 65 72  "1 - Winter"  45 4E 4D 56  'ENMV'
@@ -304,7 +304,7 @@ Enum values are assigned numeric values given at the start or end of the value s
 | `LCHR`             | `RHCL`             | `lchar`[`be`\|`le`]          | UCS-4 character; UTF-32 codeunit | &#x2717; |
 | `CH`_mn_           | _nm_`HC`           | `char`_mn_[`be`\|`le`]       | (_mn_/8) bytes of characters     | &#x2717; |
 
-Character types (except for `UCHR` and `LCHR`) use the template's current text encoding, which defaults to MacRoman.
+Character types (except for `UCHR` and `LCHR`) use the template's current text encoding, which defaults to MacRoman. This can be changed with a `CSET` or `charset` field.
 
 ### String Types
 
@@ -334,13 +334,15 @@ Character types (except for `UCHR` and `LCHR`) use the template's current text e
 | `S`_xyz_           | _zyx_`S`           | `sstring`_lmn_[`be`\|`le`]   | space-padded fixed-length string | &#x2717; |
 | `TEXT`             | `TXET`             | `text`[`be`\|`le`]           | unterminated string              | &#x2717; |
 
-String types use the template's current text encoding, which defaults to MacRoman.
+String types use the template's current text encoding, which defaults to MacRoman. This can be changed with a `CSET` or `charset` field.
+
+Line endings are converted to and from the template's current line ending, which defaults to carriage return. This can be changed with a `LINE` or `newline` field.
 
 Fixed lengths in type constants are given in uppercase hexadecimal and in type keywords are given in decimal. They do not include the length of a Pascal string but do include the null terminator of a C string.
 
 The `C`_xyz_ and _zyx_`C` type constants conflict when _z_ is `C`. In this case the big-endian interpretation is used. It is recommended to only use the big-endian version of this type. (Endianness does not affect C strings.)
 
-A `TEXT` field consumes all remaining data and must be the last field in the template.
+A `TEXT` field consumes all remaining data and can only occur at the end of the template.
 
 ### Hex Dump Types
 
@@ -351,5 +353,236 @@ A `TEXT` field consumes all remaining data and must be the last field in the tem
 
 Fixed lengths in type constants are given in uppercase hexadecimal and in type keywords are given in decimal.
 
-A `HEXD` field consumes all remaining data and must be the last field in the template.
+A `HEXD` field consumes all remaining data and can only occur at the end of the template.
+
+### Geometry Types
+
+| Type Constant  | Type Keyword   | Description                              | Encoding (UC=MSB, LC=LSB)    | Packable |
+| -------------- | -------------- | ---------------------------------------- | ---------------------------- | -------- |
+| `PT2D`         | `point2Dbe`    | QuickDraw point                          | `YY yy XX xx`                | &#x2717; |
+| `PT3D`         | `point3Dbe`    | 3D point                                 | `ZZ zz YY yy XX xx`          | &#x2717; |
+| `RECT`         | `rectbe`       | QuickDraw rectangle                      | `TT tt LL ll BB bb RR rr`    | &#x2717; |
+| `D2TP`         | `point2Dle`    | QuickDraw point, reversed endianness     | `xx XX yy YY`                | &#x2717; |
+| `D3TP`         | `point3Dle`    | 3D point, reversed endianness            | `xx XX yy YY zz ZZ`          | &#x2717; |
+| `TCER`         | `rectle`       | QuickDraw rectangle, reversed endianness | `rr RR bb BB ll LL tt TT`    | &#x2717; |
+
+### Color Types
+
+| Type Constant  | Type Keyword   | Description                              | Encoding                     | Packable |
+| -------------- | -------------- | ---------------------------------------- | ---------------------------- | -------- |
+| `RGB4`         | `rgb444be`     | RGB color, 12-bit (4 bits per channel)   | `xxxxrrrr ggggbbbb`          | &#x2717; |
+| `4BGR`         | `rgb444le`     | RGB color, 12-bit (4 bits per channel)   | `ggggbbbb xxxxrrrr`          | &#x2717; |
+| `BGR4`         | `bgr444be`     | RGB color, 12-bit (4 bits per channel)   | `xxxxbbbb ggggrrrr`          | &#x2717; |
+| `4RGB`         | `bgr444be`     | RGB color, 12-bit (4 bits per channel)   | `ggggrrrr xxxxbbbb`          | &#x2717; |
+| `RGB5`         | `rgb555be`     | RGB color, 15-bit (5 bits per channel)   | `xrrrrrgg gggbbbbb`          | &#x2717; |
+| `5BGR`         | `rgb555le`     | RGB color, 15-bit (5 bits per channel)   | `gggbbbbb xrrrrrgg`          | &#x2717; |
+| `BGR5`         | `bgr555be`     | RGB color, 15-bit (5 bits per channel)   | `xbbbbbgg gggrrrrr`          | &#x2717; |
+| `5RGB`         | `bgr555le`     | RGB color, 15-bit (5 bits per channel)   | `gggrrrrr xbbbbbgg`          | &#x2717; |
+| `RGB6`         | `rgb565be`     | RGB color, 16-bit (5-6-5)                | `rrrrrggg gggbbbbb`          | &#x2717; |
+| `6BGR`         | `rgb565le`     | RGB color, 16-bit (5-6-5)                | `gggbbbbb rrrrrggg`          | &#x2717; |
+| `BGR6`         | `bgr565be`     | RGB color, 16-bit (5-6-5)                | `bbbbbggg gggrrrrr`          | &#x2717; |
+| `6RGB`         | `bgr565le`     | RGB color, 16-bit (5-6-5)                | `gggrrrrr bbbbbggg`          | &#x2717; |
+| `RGBC`         | `rgb888be`     | RGB color, 24-bit (8 bits per channel)   | `rr gg bb`                   | &#x2717; |
+| `CBGR`         | `rgb888le`     | RGB color, 24-bit (8 bits per channel)   | `bb gg rr`                   | &#x2717; |
+| `BGRC`         | `bgr888be`     | RGB color, 24-bit (8 bits per channel)   | `bb gg rr`                   | &#x2717; |
+| `CRGB`         | `bgr888le`     | RGB color, 24-bit (8 bits per channel)   | `rr gg bb`                   | &#x2717; |
+| `XRGB`         | `xrgb8888be`   | RGB color, 32-bit with padding           | `xx rr gg bb`                | &#x2717; |
+| `BGRX`         | `xrgb8888le`   | RGB color, 32-bit with padding           | `bb gg rr xx`                | &#x2717; |
+| `XBGR`         | `xbgr8888be`   | RGB color, 32-bit with padding           | `xx bb gg rr`                | &#x2717; |
+| `RGBX`         | `xbgr8888le`   | RGB color, 32-bit with padding           | `rr gg bb xx`                | &#x2717; |
+| `ARGB`         | `argb8888be`   | RGB color, 32-bit with alpha             | `aa rr gg bb`                | &#x2717; |
+| `BGRA`         | `argb8888le`   | RGB color, 32-bit with alpha             | `bb gg rr aa`                | &#x2717; |
+| `ABGR`         | `abgr8888be`   | RGB color, 32-bit with alpha             | `aa bb gg rr`                | &#x2717; |
+| `RGBA`         | `abgr8888le`   | RGB color, 32-bit with alpha             | `rr gg bb aa`                | &#x2717; |
+| `RGBc`         | `rgb161616be`  | RGB color, 48-bit (16 bits per channel)  | `RR rr GG gg BB bb`          | &#x2717; |
+| `cBGR`         | `rgb161616le`  | RGB color, 48-bit (16 bits per channel)  | `bb BB gg GG rr RR`          | &#x2717; |
+| `BGRc`         | `bgr161616be`  | RGB color, 48-bit (16 bits per channel)  | `BB bb GG gg RR rr`          | &#x2717; |
+| `cRGB`         | `bgr161616le`  | RGB color, 48-bit (16 bits per channel)  | `rr RR gg GG bb BB`          | &#x2717; |
+
+### List Types
+
+| Type Constant (BE) | Type Constant (LE) | Type Keyword                 | Description                      | Packable |
+| ------------------ | ------------------ | ---------------------------- | -------------------------------- | -------- |
+| `ZCNT`             | `TNCZ`             | `zcount`[`be`\|`le`]         | list count, 16-bit, zero-based   | &#x2717; |
+| `ZC`_mn_           | _nm_`CZ`           | `zcount`_mn_[`be`\|`le`]     | list count, _mn_-bit, zero-based | &#x2717; |
+| `OCNT`             | `TNCO`             | `ocount`[`be`\|`le`]         | list count, 16-bit, one-based    | &#x2717; |
+| `OC`_mn_           | _nm_`CO`           | `ocount`_mn_[`be`\|`le`]     | list count, _mn_-bit, one-based  | &#x2717; |
+| `LSTC`             | `CTSL`             | `listc`[`be`\|`le`]          | counted list                     | &#x2717; |
+| `LSTZ`             | `ZTSL`             | `listz`[`be`\|`le`]          | null-terminated list             | &#x2717; |
+| `LSTB`             | `BTSL`             | `list`[`be`\|`le`]           | unterminated list                | &#x2717; |
+| `LSTE`             | `ETSL`             | -                            | list end                         | &#x2717; |
+
+A "zero-based" list count actually starts at -1 for an empty list. A "one-based" list count starts at 0 for an empty list.
+
+A list count field must be followed by a counted list field. A counted list field must be preceded by a list count field.
+
+In binary form, a list field must be followed by one or more data fields and a list end field, e.g.:
+
+    05 43 6F 75 6E 74     "Count"   4F 43 4E 54  'OCNT'
+    05 2A 2A 2A 2A 2A     "*****"   4C 53 54 43  'LSTC'
+    06 41 20 42 79 74 65  "A Byte"  48 42 59 54  'HBYT'
+    05 2A 2A 2A 2A 2A     "*****"   4C 53 54 45  'LSTE'
+
+    05 2A 2A 2A 2A 2A     "*****"   4C 53 54 5A  'LSTZ'
+    06 41 20 42 79 74 65  "A Byte"  48 42 59 54  'HBYT'
+    05 2A 2A 2A 2A 2A     "*****"   4C 53 54 45  'LSTE'
+
+    05 2A 2A 2A 2A 2A     "*****"   4C 53 54 42  'LSTB'
+    06 41 20 42 79 74 65  "A Byte"  48 42 59 54  'HBYT'
+    05 2A 2A 2A 2A 2A     "*****"   4C 53 54 45  'LSTE'
+
+In text form, data fields are given after the type and name in curly braces, e.g.:
+
+    ocountbe Count;
+    listc `*****` {
+        hbytebe `A Byte`;
+    } `*****`;
+
+    listz `*****` {
+        hbytebe `A Byte`;
+    } `*****`;
+
+    list `*****` {
+        hbytebe `A Byte`;
+    } `*****`;
+
+A `LSTB` list consumes all remaining data and can only occur at the end of the template.
+
+### Packed Types
+
+| Type Constant (BE) | Type Constant (LE) | Type Keyword                 | Description                      | Packable |
+| ------------------ | ------------------ | ---------------------------- | -------------------------------- | -------- |
+| `PCKB`             | `BKCP`             | `packed`[`be`\|`le`]         | packed data structure begin      | &#x2717; |
+| `PCKE`             | `EKCP`             | -                            | packed data structure end        | &#x2717; |
+
+In binary form, a `PCKB` field must be followed by one or more packable data fields and a `PCKE` field, e.g.:
+
+    05 2A 2A 2A 2A 2A  "*****"  50 43 4B 42  'PCKB'
+    04 48 69 67 68     "High"   48 4E 49 42  'HNIB'
+    03 4C 6F 77        "Low"    48 4E 49 42  'HNIB'
+    05 2A 2A 2A 2A 2A  "*****"  50 43 4B 45  'PCKE'
+
+In text form, data fields are given after the type and name in curly braces, e.g.:
+
+    packedbe `*****` {
+        hnibbe High;
+        hnibbe Low;
+    } `*****`;
+
+Data fields within a packed data structure must have the same endianness as the structure itself.
+
+### Conditional Types
+
+| Type Constant (BE) | Type Constant (LE) | Type Keyword                 | Description                      | Packable |
+| ------------------ | ------------------ | ---------------------------- | -------------------------------- | -------- |
+| `CONB`             | `BNOC`             | `if`                         | Condition begin ("if")           | &#x2717; |
+| `CONC`             | `CNOC`             | `elif`                       | Condition continue ("else if")   | &#x2717; |
+| `COND`             | `DNOC`             | `else`                       | Condition default ("else")       | &#x2717; |
+| `CONE`             | `ENOC`             | -                            | Condition end                    | &#x2717; |
+| `CASB` or `SELB`   | `BSAC` or `BLES`   | `switch`                     | Switch begin                     | &#x2717; |
+| `CASC` or `SELC`   | `CSAC` or `CLES`   | `case`                       | Switch case                      | &#x2717; |
+| `CASD` or `SELD`   | `DSAC` or `DLES`   | `default`                    | Switch default                   | &#x2717; |
+| `CASE` or `SELE`   | `ESAC` or `ELES`   | -                            | Switch end                       | &#x2717; |
+
+For "begin" and "continue" fields, the label is an expression used to determine if the case applies. For "default" and "end" fields, the label is ignored.
+
+In binary form, conditional blocks look like:
+
+    09 54 68 65 20 56 61 6C 75 65                    "The Value"        44 42 59 54  'DBYT'
+    0F 60 54 68 65 20 56 61 6C 75 65 60 20 3D 20 31  "`The Value` = 1"  43 4F 4E 42  'CONB'
+    08 48 65 78 20 42 79 74 65                       "Hex Byte"         48 42 59 54  'HBYT'
+    0F 60 54 68 65 20 56 61 6C 75 65 60 20 3D 20 32  "`The Value` = 2"  43 4F 4E 43  'CONC'
+    0A 4F 63 74 61 6C 20 42 79 74 65                 "Octal Byte"       4F 42 59 54  'OBYT'
+    05 2A 2A 2A 2A 2A                                "*****"            43 4F 4E 44  'COND'
+    0B 42 69 6E 61 72 79 20 42 79 74 65              "Binary Byte"      42 42 59 54  'BBYT'
+    05 2A 2A 2A 2A 2A                                "*****"            43 4F 4E 45  'CONE'
+
+    09 54 68 65 20 56 61 6C 75 65                    "The Value"        44 42 59 54  'DBYT'
+    0B 60 54 68 65 20 56 61 6C 75 65 60              "`The Value`"      53 45 4C 42  'SELB'
+    01 31                                            "1"                53 45 4C 43  'SELC'
+    08 48 65 78 20 42 79 74 65                       "Hex Byte"         48 42 59 54  'HBYT'
+    01 32                                            "2"                53 45 4C 43  'SELC'
+    0A 4F 63 74 61 6C 20 42 79 74 65                 "Octal Byte"       4F 42 59 54  'OBYT'
+    05 2A 2A 2A 2A 2A                                "*****"            53 45 4C 44  'SELD'
+    0B 42 69 6E 61 72 79 20 42 79 74 65              "Binary Byte"      42 42 59 54  'BBYT'
+    05 2A 2A 2A 2A 2A                                "*****"            53 45 4C 45  'SELE'
+
+In text form, conditional blocks look like:
+
+    bytebe `The Value`;
+    if (`The Value` = 1) {
+        hbytebe `Hex Byte`;
+    } elif (`The Value` = 2) {
+        obytebe `Octal Byte`;
+    } else `*****` {
+        bbytebe `Binary Byte`;
+    } `*****`;
+
+    bytebe `The Value`;
+    switch (`The Value`) {
+        case 1:
+            hbytebe `Hex Byte`;
+        case 2:
+            obytebe `Octal Byte`;
+        default `*****`:
+            bbytebe `Binary Byte`;
+    } `*****`;
+
+Cases in a switch block do not fall through.
+
+### Static Element Types
+
+| Type Constant (BE) | Type Constant (LE) | Type Keyword                 | Description                      | Packable |
+| ------------------ | ------------------ | ---------------------------- | -------------------------------- | -------- |
+| `HDG1`             | `1GDH`             | `h1`                         | Heading 1                        | &#x2713; |
+| `HDG2`             | `2GDH`             | `h2`                         | Heading 2                        | &#x2713; |
+| `HDG3`             | `3GDH`             | `h3`                         | Heading 3                        | &#x2713; |
+| `HDG4`             | `4GDH`             | `h4`                         | Heading 4                        | &#x2713; |
+| `HDG5`             | `5GDH`             | `h5`                         | Heading 5                        | &#x2713; |
+| `HDG6`             | `6GDH`             | `h6`                         | Heading 6                        | &#x2713; |
+| `PARA`             | `ARAP`             | `p`                          | Paragraph                        | &#x2713; |
+| `SEPA`             | `APES`             | `hr`                         | Horizontal rule                  | &#x2713; |
+
+These field types add informational content to the editor but do not affect the data stream.
+
+### Metadata Types
+
+| Type Constant (BE) | Type Constant (LE) | Type Keyword                 | Description                      | Packable |
+| ------------------ | ------------------ | ---------------------------- | -------------------------------- | -------- |
+| `COMM`             | `MMOC`             | `rem`                        | Comment                          | &#x2713; |
+| `META`             | `ATEM`             | `meta`                       | Metadata                         | &#x2713; |
+| `CSET`             | `TESC`             | `charset`                    | Set text encoding                | &#x2713; |
+| `LINE`             | `ENIL`             | `newline`                    | Set line ending                  | &#x2713; |
+| -                  | -                  | `endianness`                 | Set default endianness           | &#x2713; |
+
+Comment and metadata fields are ignored.
+
+Text encoding fields are used to set the text encoding of character and string data fields. The default is MacRoman.
+
+Line ending fields are used to set the line ending of string data fields. The default is carriage return. Possible values are:
+
+| Identifier | Line Ending |
+| ---------- | ----------- |
+| `crlf`     | U+000D+000A |
+| `cr`       | U+000D      |
+| `lf`       | U+000A      |
+| `nl`       | U+0085      |
+| `nel`      | U+0085      |
+| `lsep`     | U+2028      |
+| `psep`     | U+2029      |
+
+Endianness fields apply only to templates in text form. They set the endianness of data fields for which endianness is not specified. The default is big-endian. The `endianness` keyword must be followed by a `be`, `le`, `big`, or `little` keyword.
+
+It is generally recommended to set the text encoding, line ending, and endianness at the beginning of any new templates you create.
+
+In binary form:
+
+    0C 57 69 6E 64 6F 77 73 2D 31 32 35 32  "Windows-1252"  43 53 45 54  'CSET'
+    04 43 52 4C 46                          "CRLF"          4C 49 4E 45  'LINE'
+
+In text form:
+
+    charset "Windows-1252";
+    newline crlf;
+    endianness little;
 
