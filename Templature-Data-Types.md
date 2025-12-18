@@ -177,49 +177,49 @@ Where `s` is the sign (for signed integers) or the largest place value (for unsi
 
 Variable-length packed decimal integers encode two decimal digits per byte:
 
-| Bit Pattern | Tens Digit | Ones Digit |
-| ----------- | ---------- | ---------- |
-| `abc0def`   | `0abc`     | `0def`     |
-| `abc100f`   | `0abc`     | `100f`     |
-| `dec101f`   | `100c`     | `0def`     |
-| `10c111f`   | `100c`     | `100f`     |
+| Bit Pattern | Description                      | Tens Digit | Ones Digit |
+| ----------- | -------------------------------- | ---------- | ---------- |
+| `abc0def`   | two small digits                 | `0abc`     | `0def`     |
+| `abc100f`   | one small digit, one large digit | `0abc`     | `100f`     |
+| `dec101f`   | one large digit, one small digit | `100c`     | `0def`     |
+| `10c111f`   | two large digits                 | `100c`     | `100f`     |
 
 Variable-length floating point numbers start with a single header byte which encodes the sign of the mantissa, the base (binary or decimal), the sign of the exponent, and the integer part of the mantissa:
 
-| Bit Pattern | Base    | Value                                             |
-| ----------- | ------- | ------------------------------------------------- |
-| `s000abc0`  | binary  | (-1)<sup>`s`</sup> · `0abc.0`                     |
-| `s000abc1`  | binary  | (-1)<sup>`s`</sup> · `0abc.m`                     |
-| `s001abc0`  | binary  | (-1)<sup>`s`</sup> · `0abc.0` · 2<sup>+_n_</sup>  |
-| `s001abc1`  | binary  | (-1)<sup>`s`</sup> · `0abc.m` · 2<sup>+_n_</sup>  |
-| `s010abc0`  | binary  | (-1)<sup>`s`</sup> · `0abc.0` · 2<sup>-_n_</sup>  |
-| `s010abc1`  | binary  | (-1)<sup>`s`</sup> · `0abc.m` · 2<sup>-_n_</sup>  |
-| `s01100c0`  | binary  | (-1)<sup>`s`</sup> · `100c.0`                     |
-| `s01100c1`  | binary  | (-1)<sup>`s`</sup> · `100c.m`                     |
-| `s01101c0`  | binary  | (-1)<sup>`s`</sup> · `100c.0` · 2<sup>+_n_</sup>  |
-| `s01101c1`  | binary  | (-1)<sup>`s`</sup> · `100c.m` · 2<sup>+_n_</sup>  |
-| `s01110c0`  | binary  | (-1)<sup>`s`</sup> · `100c.0` · 2<sup>-_n_</sup>  |
-| `s01110c1`  | binary  | (-1)<sup>`s`</sup> · `100c.m` · 2<sup>-_n_</sup>  |
-| `s0111100`  | binary  | (-1)<sup>`s`</sup> · ∞                            |
-| `s0111101`  | binary  | quiet NaN                                         |
-| `s0111110`  | binary  | canonical NaN                                     |
-| `s0111111`  | binary  | signaling NaN                                     |
-| `s100abc0`  | decimal | (-1)<sup>`s`</sup> · `0abc.0`                     |
-| `s100abc1`  | decimal | (-1)<sup>`s`</sup> · `0abc.m`                     |
-| `s101abc0`  | decimal | (-1)<sup>`s`</sup> · `0abc.0` · 10<sup>+_n_</sup> |
-| `s101abc1`  | decimal | (-1)<sup>`s`</sup> · `0abc.m` · 10<sup>+_n_</sup> |
-| `s110abc0`  | decimal | (-1)<sup>`s`</sup> · `0abc.0` · 10<sup>-_n_</sup> |
-| `s110abc1`  | decimal | (-1)<sup>`s`</sup> · `0abc.m` · 10<sup>-_n_</sup> |
-| `s11100c0`  | decimal | (-1)<sup>`s`</sup> · `100c.0`                     |
-| `s11100c1`  | decimal | (-1)<sup>`s`</sup> · `100c.m`                     |
-| `s11101c0`  | decimal | (-1)<sup>`s`</sup> · `100c.0` · 10<sup>+_n_</sup> |
-| `s11101c1`  | decimal | (-1)<sup>`s`</sup> · `100c.m` · 10<sup>+_n_</sup> |
-| `s11110c0`  | decimal | (-1)<sup>`s`</sup> · `100c.0` · 10<sup>-_n_</sup> |
-| `s11110c1`  | decimal | (-1)<sup>`s`</sup> · `100c.m` · 10<sup>-_n_</sup> |
-| `s1111100`  | decimal | (-1)<sup>`s`</sup> · ∞                            |
-| `s1111101`  | decimal | quiet NaN                                         |
-| `s1111110`  | decimal | canonical NaN                                     |
-| `s1111111`  | decimal | signaling NaN                                     |
+| Bit Pattern | Base    | Description                                         | Value                                             |
+| ----------- | ------- | --------------------------------------------------- | ------------------------------------------------- |
+| `s000abc0`  | binary  | small leading digit, zero exponent, no fraction     | (-1)<sup>`s`</sup> · `0abc.0`                     |
+| `s000abc1`  | binary  | small leading digit, zero exponent, fraction        | (-1)<sup>`s`</sup> · `0abc.m`                     |
+| `s001abc0`  | binary  | small leading digit, positive exponent, no fraction | (-1)<sup>`s`</sup> · `0abc.0` · 2<sup>+_n_</sup>  |
+| `s001abc1`  | binary  | small leading digit, positive exponent, fraction    | (-1)<sup>`s`</sup> · `0abc.m` · 2<sup>+_n_</sup>  |
+| `s010abc0`  | binary  | small leading digit, negative exponent, no fraction | (-1)<sup>`s`</sup> · `0abc.0` · 2<sup>-_n_</sup>  |
+| `s010abc1`  | binary  | small leading digit, negative exponent, fraction    | (-1)<sup>`s`</sup> · `0abc.m` · 2<sup>-_n_</sup>  |
+| `s01100c0`  | binary  | large leading digit, zero exponent, no fraction     | (-1)<sup>`s`</sup> · `100c.0`                     |
+| `s01100c1`  | binary  | large leading digit, zero exponent, fraction        | (-1)<sup>`s`</sup> · `100c.m`                     |
+| `s01101c0`  | binary  | large leading digit, positive exponent, no fraction | (-1)<sup>`s`</sup> · `100c.0` · 2<sup>+_n_</sup>  |
+| `s01101c1`  | binary  | large leading digit, positive exponent, fraction    | (-1)<sup>`s`</sup> · `100c.m` · 2<sup>+_n_</sup>  |
+| `s01110c0`  | binary  | large leading digit, negative exponent, no fraction | (-1)<sup>`s`</sup> · `100c.0` · 2<sup>-_n_</sup>  |
+| `s01110c1`  | binary  | large leading digit, negative exponent, fraction    | (-1)<sup>`s`</sup> · `100c.m` · 2<sup>-_n_</sup>  |
+| `s0111100`  | binary  | NaN, infinity, no payload                           | (-1)<sup>`s`</sup> · ∞                            |
+| `s0111101`  | binary  | NaN, quiet, with payload                            | quiet NaN                                         |
+| `s0111110`  | binary  | NaN, canonical, no payload                          | canonical NaN                                     |
+| `s0111111`  | binary  | NaN, signaling, with payload                        | signaling NaN                                     |
+| `s100abc0`  | decimal | small leading digit, zero exponent, no fraction     | (-1)<sup>`s`</sup> · `0abc.0`                     |
+| `s100abc1`  | decimal | small leading digit, zero exponent, fraction        | (-1)<sup>`s`</sup> · `0abc.m`                     |
+| `s101abc0`  | decimal | small leading digit, positive exponent, no fraction | (-1)<sup>`s`</sup> · `0abc.0` · 10<sup>+_n_</sup> |
+| `s101abc1`  | decimal | small leading digit, positive exponent, fraction    | (-1)<sup>`s`</sup> · `0abc.m` · 10<sup>+_n_</sup> |
+| `s110abc0`  | decimal | small leading digit, negative exponent, no fraction | (-1)<sup>`s`</sup> · `0abc.0` · 10<sup>-_n_</sup> |
+| `s110abc1`  | decimal | small leading digit, negative exponent, fraction    | (-1)<sup>`s`</sup> · `0abc.m` · 10<sup>-_n_</sup> |
+| `s11100c0`  | decimal | large leading digit, zero exponent, no fraction     | (-1)<sup>`s`</sup> · `100c.0`                     |
+| `s11100c1`  | decimal | large leading digit, zero exponent, fraction        | (-1)<sup>`s`</sup> · `100c.m`                     |
+| `s11101c0`  | decimal | large leading digit, positive exponent, no fraction | (-1)<sup>`s`</sup> · `100c.0` · 10<sup>+_n_</sup> |
+| `s11101c1`  | decimal | large leading digit, positive exponent, fraction    | (-1)<sup>`s`</sup> · `100c.m` · 10<sup>+_n_</sup> |
+| `s11110c0`  | decimal | large leading digit, negative exponent, no fraction | (-1)<sup>`s`</sup> · `100c.0` · 10<sup>-_n_</sup> |
+| `s11110c1`  | decimal | large leading digit, negative exponent, fraction    | (-1)<sup>`s`</sup> · `100c.m` · 10<sup>-_n_</sup> |
+| `s1111100`  | decimal | NaN, infinity, no payload                           | (-1)<sup>`s`</sup> · ∞                            |
+| `s1111101`  | decimal | NaN, quiet, with payload                            | quiet NaN                                         |
+| `s1111110`  | decimal | NaN, canonical, no payload                          | canonical NaN                                     |
+| `s1111111`  | decimal | NaN, signaling, with payload                        | signaling NaN                                     |
 
 If the value has an exponent, the header byte is followed by the exponent _n_ as an unsigned variable-length integer.
 
