@@ -186,6 +186,8 @@ Variable-length packed decimal integers encode two decimal digits per byte:
 
 Variable-length floating point numbers start with a single header byte which encodes the sign of the mantissa, the base (binary or decimal), the sign of the exponent, and the integer part of the mantissa:
 
+<img src="https://github.com/kreativekorp/hexcellent/blob/main/wiki/vlfpsld.svg" width="245" height="144"> <img src="https://github.com/kreativekorp/hexcellent/blob/main/wiki/vlfplld.svg" width="245" height="144"> <img src="https://github.com/kreativekorp/hexcellent/blob/main/wiki/vlfpnan.svg" width="245" height="115">
+
 | Bit Pattern | Base    | Description                                         | Value                                             |
 | ----------- | ------- | --------------------------------------------------- | ------------------------------------------------- |
 | `s000abc0`  | binary  | small leading digit, zero exponent, no fraction     | (-1)<sup>`s`</sup> · `0abc.0`                     |
