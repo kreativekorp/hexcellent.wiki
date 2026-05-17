@@ -165,6 +165,8 @@ The following additional formats are available using the `FP`_mn_ type:
 | `VLPD`          | `DPLV`          | `vlpd`[`be`\|`le`]         | variable-length packed decimal, unsigned  | &#x2717; |
 | `VLFP`          | `PFLV`          | `vlfp`[`be`\|`le`]         | variable-length floating point            | &#x2717; |
 
+#### Variable-Length Integers
+
 Big-endian variable-length integers look like:
 
     1saaaaaa 1bbbbbbb ... 1yyyyyyy 0zzzzzzz = saaaaaabbbbbbb...yyyyyyyzzzzzzz
@@ -175,6 +177,8 @@ Little-endian variable-length integers look like:
 
 Where `s` is the sign (for signed integers) or the largest place value (for unsigned integers).
 
+#### Variable-Length Packed Decimal
+
 Variable-length packed decimal integers encode two decimal digits per byte:
 
 | Bit Pattern | Description                      | Tens Digit | Ones Digit |
@@ -183,6 +187,8 @@ Variable-length packed decimal integers encode two decimal digits per byte:
 | `abc100f`   | one small digit, one large digit | `0abc`     | `100f`     |
 | `dec101f`   | one large digit, one small digit | `100c`     | `0def`     |
 | `10c111f`   | two large digits                 | `100c`     | `100f`     |
+
+#### Variable-Length Floating Point
 
 Variable-length floating point numbers start with a single header byte which encodes the sign of the mantissa, the base (binary or decimal), the sign of the exponent, and the integer part of the mantissa:
 
